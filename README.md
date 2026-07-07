@@ -26,3 +26,29 @@ Blackfathom Deeps
 
 8. **Aku’mai’s Lair**
    The deepest chamber beneath the ruins. Home of the ancient hydra Aku’mai.
+
+# Bosses:
+
+1. **Ghamoo-ra**
+   A colossal ancient turtle corrupted by the dark waters beneath the shrine.
+
+2. **Lady Sarevess**
+   A powerful naga priestess commanding tides, lightning, and forbidden rituals.
+
+3. **Gelihast**
+   A drowned undead guardian bound to the ancient halls of the temple.
+
+4. **Lorgus Jett**
+   A fanatical cult leader serving the powers hidden beneath the shrine.
+
+5. **Baron Aquanis**
+   A furious water elemental summoned through dark ritual magic.
+
+6. **Twilight Lord Kelris**
+   A master of shadow and nightmares guarding the inner sanctum.
+
+7. **Old Serra’kis**
+   A monstrous serpent lurking within the flooded depths.
+
+8. **Aku’mai**
+   An ancient hydra awakened by corruption deep beneath Blackfathom.
