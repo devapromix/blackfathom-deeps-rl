@@ -485,8 +485,9 @@ function talents()
                         :format(player.talentPoints)
 
       local w = SCREEN_W - 2
-      local maxVisible = 20
-      local height = math.min(#available, maxVisible) + 3
+      local maxVisible = 21   -- a .. u
+
+      local height = math.min(#available, maxVisible) + 2
 
       local talentConsole = tcod.Console(w, height)
       talentConsole:setDefaultForeground(C.white)
@@ -501,12 +502,6 @@ function talents()
          talentConsole:print(0, i+1, s)
       end
 
-      -- Якщо талантів більше, ніж поміщається — показуємо підказку
-      if #available > maxVisible then
-         talentConsole:setDefaultForeground(C.grey)
-         talentConsole:print(0, height-1, string.format("... and %d more", #available - maxVisible))
-      end
-
       tcod.console.blit(talentConsole, 0, 0, w, height,
                         rootConsole, 1, 1)
       tcod.console.flush()
@@ -515,7 +510,7 @@ function talents()
       local t
       if ord(key.c) then
          local i = ord(key.c) - letter + 1
-         if i <= #available then
+         if i <= #available and i <= maxVisible then
             t = available[i]
          end
       end
