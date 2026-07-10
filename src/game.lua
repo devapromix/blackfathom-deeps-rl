@@ -8,6 +8,7 @@ require 'mob'
 require 'item'
 require 'mapgen.world'
 require 'text'
+require 'talent'
 
 local K = tcod.k
 local C = tcod.color
@@ -26,13 +27,13 @@ local keybindings = {
    [{'g', ','}] = 'pickUp',
    [{'d'}] = 'drop',
    [{'i'}] = 'inventory',
+   [{'t'}] = 'talents',
    [{'c'}] = 'close',
    [{'x', ';'}] = 'look',
    [{'q', K.ESCAPE}] = 'quit',
    [{'?'}] = 'help',
    [{K.F11}] = 'screenshot',
    [{K.F8}] = 'toggleColor',
-   --[{K.F12}] = 'mapScreenshot',
 }
 
 player = nil
@@ -99,7 +100,6 @@ function mainLoop()
             end
          end
          if player.dead then
-            -- use real name, not 'something' or item
             local killer = player.killedBy.class.name
             ui.promptEnter('[Game over: killed by %s. Press ENTER]', killer)
             done = true
@@ -120,7 +120,6 @@ function mainLoop()
    tcod.console.flush()
 end
 
--- Returns true if player spent a turn
 function executeCommand(key)
    local cmd = getCommand(key)
    if type(cmd) == 'table' then
@@ -234,6 +233,10 @@ end
 
 function command.look()
    ui.look()
+end
+
+function command.talents()
+   ui.talents()
 end
 
 function command.help()

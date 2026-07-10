@@ -4,6 +4,7 @@ require 'tcod'
 require 'map'
 require 'util'
 require 'text'
+require 'talent'
 
 local C = tcod.color
 local K = tcod.k
@@ -440,6 +441,80 @@ function describeTile(tile)
       end
    else
       message(C.grey, 'Out of sight.')
+   end
+end
+
+-- Item-selection-style talent picker: only talents the player can
+-- currently learn (right branch/class, prerequisite met, has a point)
+-- are listed. Locked or already-learned talents are not shown at all.
+function talents()
+   local player = map.player
+   local first = true
+
+   while true do
+      local branchesToShow = {}
+      if player.talentClass then
+         table.insert(branchesToShow, player.talentClass)
+      else
+         for _, b in ipairs(talent.branches) do
+            table.insert(branchesToShow, b)
+         end
+      end
+      table.insert(branchesToShow, 'general')
+
+      local available = {}
+      for _, branch in ipairs(branchesToShow) do
+         for _, t in ipairs(talent.byBranch[branch]) do
+            if player:canLearnTalent(t) then
+               table.insert(available, t)
+            end
+         end
+      end
+
+      if #available == 0 then
+         if first then
+            if player.talentPoints <= 0 then
+               message('You have no talent points to spend.')
+            else
+               message('You have no talents available to learn right now.')
+            end
+         end
+         return
+      end
+      first = false
+
+      update()
+      local header = ('Talents (points: %d). Select a talent to learn')
+                        :format(player.talentPoints)
+
+      local w = SCREEN_W - 2
+      local talentConsole = tcod.Console(w, #available + 2)
+      talentConsole:setDefaultForeground(C.white)
+      talentConsole:print(0, 0, header)
+
+      local letter = ord('a')
+      for i, t in ipairs(available) do
+         local s = ('%c %-18s%s'):format(letter+i-1, t.name, t.descr)
+         talentConsole:setDefaultForeground(C.white * 0.5)
+         talentConsole:print(0, i+1, s)
+      end
+
+      tcod.console.blit(talentConsole, 0, 0, w, #available + 2,
+                        rootConsole, 1, 1)
+      tcod.console.flush()
+
+      local key = tcod.console.waitForKeypress(true)
+      local t
+      if ord(key.c) then
+         local i = ord(key.c) - letter + 1
+         t = available[i]
+      end
+      if t then
+         player:learnTalent(t)
+         message(C.yellow, 'You have learned %s.', t.name)
+      else
+         break
+      end
    end
 end
 

@@ -21,6 +21,9 @@ Mob = class.Object:subclass {
 
    speed = 0,
    energy = 0,
+
+   critChance = 5, -- percent
+   critMult = 2,
 }
 
 function Mob:init()
@@ -113,12 +116,18 @@ function Mob:attack(dx, dy)
    local damage = dice.roll(self.attackDice)
    local crit = false
 
-   if dice.getInt(1, 20) == 1 then
+   if dice.getInt(1, 100) <= (self.critChance or 5) then
       crit = true
-      damage = damage * 2
+      damage = damage * (self.critMult or 2)
    end
 
    damage = math.max(0, damage - math.max(mob.armor, 0))
+
+   if self.sneakAttack then
+      damage = damage * 2
+      self.sneakAttack = nil
+   end
+
    self:onAttack(mob, damage, crit)
    mob:receiveDamage(damage, crit, self)
 end
@@ -150,12 +159,19 @@ Player = Mob:subclass {
    killedBy = nil,
    -- for UI: monster that we last hit
    enemy = nil,
+
+   -- talents
+   talentPoints = 1,
+   talentClass = nil, -- 'warrior' / 'mage' / 'archer' / 'thief', set on first pick
+   bonusMaxHp = 0,
+   talentAttackBonus = 0,
 }
 
 function Player:init()
    self.items = {}
    self.slots = {}
    self.boosts = {}
+   self.talents = {}
    self:calcStats()
    self.hp = self.maxHp
 end
@@ -164,6 +180,10 @@ function Player._get:attackDice()
    local plus = math.floor(self.level/2)
    if self.boosts.strength then
       plus = plus + 3 + self.level*2
+   end
+   plus = plus + (self.talentAttackBonus or 0)
+   if self.talents.berserker and self.hp <= self.maxHp/2 then
+      plus = plus + 2
    end
    if self.slots.weapon then
       local a, b, c = unpack(self.slots.weapon.attackDice)
@@ -175,7 +195,7 @@ end
 
 function Player:calcStats()
    self.maxExp = self.level * 50
-   self.maxHp = 25 + (self.level-1) * 10
+   self.maxHp = 25 + (self.level-1) * 10 + (self.bonusMaxHp or 0)
 end
 
 function Player:addExp(level)
@@ -186,6 +206,9 @@ function Player:addExp(level)
    if level < self.level - 2 then
       -- little exp for low-level monsters
       a = 1
+   end
+   if self.talents.scholar then
+      a = math.floor(a * 1.1)
    end
    self.exp = self.exp + a
    while self.exp >= self.maxExp do
@@ -274,6 +297,9 @@ function Player:attack(dx, dy)
          self:refundEnergy()
          return
       end
+      if self.talents.assassinate then
+         self.sneakAttack = true
+      end
    end
    return Mob.attack(self, dx, dy)
 end
@@ -348,6 +374,14 @@ function Player:remove()
 end
 
 function Player:receiveDamage(damage, crit, from)
+   if self.talents.evasion and dice.getInt(1, 100) <= 8 then
+      ui.message('You dodge the attack!')
+      return
+   end
+   if self.talents.manaWard and damage > 0 and dice.getInt(1, 100) <= 8 then
+      ui.message(C.lightBlue, 'Your mana ward absorbs the blow!')
+      return
+   end
    self.hp = self.hp - damage
    if self.hp <= 0 then
       if crit and self.hp + damage > self.maxHp/3 then
@@ -469,8 +503,46 @@ function Player:advance()
    self.level = self.level + 1
    self:calcStats()
    self.hp = self.maxHp
+   self.talentPoints = self.talentPoints + 1
    ui.message(C.yellow,
-              'Congratulations! You advance to level %d.', self.level)
+              'Congratulations! You advance to level %d. ' ..
+              'You have a talent point to spend (press T).', self.level)
+end
+
+-- Returns true if the talent t can currently be learned by the player,
+-- false plus a reason string otherwise.
+function Player:canLearnTalent(t)
+   if self.talents[t.id] then
+      return false, 'already learned'
+   end
+   if self.talentPoints <= 0 then
+      return false, 'no talent points'
+   end
+   if self.level < (t.level or 1) then
+      return false, 'not high enough level'
+   end
+   if t.branch ~= 'general' and self.talentClass and
+      self.talentClass ~= t.branch
+   then
+      return false, 'wrong class'
+   end
+   if t.requires and not self.talents[t.requires] then
+      return false, 'requires a previous talent'
+   end
+   return true
+end
+
+function Player:learnTalent(t)
+   if not self:canLearnTalent(t) then
+      return false
+   end
+   self.talents[t.id] = true
+   self.talentPoints = self.talentPoints - 1
+   if t.branch ~= 'general' and not self.talentClass then
+      self.talentClass = t.branch
+   end
+   t.onLearn(self)
+   return true
 end
 
 Monster = Mob:subclass {
@@ -640,10 +712,14 @@ function Monster:canSeePlayer()
       return false
    end
    local d = map.dist(self.x, self.y, map.player.x, map.player.y)
+   local stealth = 0
+   if map.player.talents and map.player.talents.shadowStep then
+      stealth = 1
+   end
    if map.player.tile.light > 0 then
-      return d <= self.fovRadiusLight
+      return d <= self.fovRadiusLight - stealth
    else
-      return d <= self.fovRadiusDark
+      return d <= self.fovRadiusDark - stealth
    end
 end
 

@@ -22,7 +22,7 @@ the corruption spreads to the surface. Good luck.
 --- Keybindings ---
 
 Move:  numpad,             Inventory:    i            Screenshot:   F11
-       arrow keys,         Pick up:      g, ,
+       arrow keys,         Pick up:      g, ,         Talents:      t
        yuhjklbn            Drop:         d
 Wait:  5, .                Quit:         q, Esc
 Look:  x                   Help:         ?

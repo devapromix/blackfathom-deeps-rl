@@ -1,5 +1,14 @@
-# blackfathom-deeps-rl
-Blackfathom Deeps
+# Blackfathom Deeps
+Long ago, the Moonshrine beneath the coast of Zoram was a sacred sanctuary
+devoted to ancient lunar rituals. Over time, the shrine was swallowed by the
+depths and corrupted by dark forces lurking below.
+
+Now the flooded ruins are inhabited by naga, cultists, and twisted creatures 
+born from the abyss.
+
+Your task is to descend into the drowned temple, uncover the secrets hidden
+within the ancient vaults, and destroy the monstrous hydra Aku'mai before
+the corruption spreads to the surface.
 
 # Locations:
 

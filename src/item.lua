@@ -99,7 +99,7 @@ Torch = LightSource:subclass {
 Lamp = LightSource:subclass {
    glyph = {']', C.yellow},
    name = 'lamp',
-   lightRadius = 9,
+   lightRadius = 10,
    turns = 300,
 
    level = 4,
@@ -123,7 +123,7 @@ function Weapon:init()
          a = a + 2
       else
          b = b + dice.getInt(-1, 1)
-         c = c + dice.getInt(-1, 3)
+         c = c + dice.getInt(-1, 1)
       end
       self.attackDice = {a, b, c}
    end
@@ -141,7 +141,7 @@ Dagger = Weapon:subclass {
    glyph = {'(', C.lightGrey},
    name = 'dagger',
 
-   attackDice = {1, 4, 1},
+   attackDice = {1, 3, 0},
    level = 1,
 }
 
@@ -191,7 +191,7 @@ PickAxe = Weapon:subclass {
    glyph = {'{', C.lightGrey},
    name = 'pick-axe',
 
-   attackDice = {1, 4, 2},
+   attackDice = {1, 4, 0},
 
    level = 5,
 }
@@ -345,8 +345,6 @@ PotionHealth = Potion:subclass {
             ui.message('You feel much better.')
             player.hp = player.maxHp
          end
-         --player.hp = player.hp + math.floor(player.maxHp/2)
-         --player.hp = math.min(player.hp, player.maxHp)
       end,
 }
 
