@@ -202,7 +202,7 @@ function Player:addExp(level)
    if level == 0 then
       return
    end
-   local a = level*6
+   local a = level * 6
    if level < self.level - 2 then
       -- little exp for low-level monsters
       a = 1

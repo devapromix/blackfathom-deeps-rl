@@ -55,6 +55,14 @@ function init()
 
    player = mob.Player:make()
 
+   if wizard then
+      player.level = 10
+      player.talentPoints = 10
+      player.exp = 0
+      player:calcStats()
+      player.hp = player.maxHp
+   end
+
    local startingItems
    if not wizard then
       startingItems = {
@@ -79,7 +87,6 @@ function init()
    turn = 0
    done = false
 end
-
 function mainLoop()
    ui.message(text.intro)
    ui.message('Press ? for help.')

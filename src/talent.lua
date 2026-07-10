@@ -36,11 +36,11 @@ Vitality = Talent:subclass {
    branch = 'general',
    level = 1,
    name = 'Vitality',
-   descr = 'Increases your maximum HP by 8.',
+   descr = 'Increases your maximum HP by 5.',
    onLearn = function(p)
-      p.bonusMaxHp = (p.bonusMaxHp or 0) + 8
-      p.maxHp = p.maxHp + 8
-      p.hp = p.hp + 8
+      p.bonusMaxHp = (p.bonusMaxHp or 0) + 5
+      p.maxHp = p.maxHp + 5
+      p.hp = p.hp + 5
    end,
 }
 registerTalent(Vitality)
