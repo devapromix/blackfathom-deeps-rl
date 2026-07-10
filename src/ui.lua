@@ -444,9 +444,6 @@ function describeTile(tile)
    end
 end
 
--- Item-selection-style talent picker: only talents the player can
--- currently learn (right branch/class, prerequisite met, has a point)
--- are listed. Locked or already-learned talents are not shown at all.
 function talents()
    local player = map.player
    local first = true
@@ -488,18 +485,29 @@ function talents()
                         :format(player.talentPoints)
 
       local w = SCREEN_W - 2
-      local talentConsole = tcod.Console(w, #available + 2)
+      local maxVisible = 20
+      local height = math.min(#available, maxVisible) + 3
+
+      local talentConsole = tcod.Console(w, height)
       talentConsole:setDefaultForeground(C.white)
       talentConsole:print(0, 0, header)
 
       local letter = ord('a')
       for i, t in ipairs(available) do
+         if i > maxVisible then break end
+
          local s = ('%c %-18s%s'):format(letter+i-1, t.name, t.descr)
          talentConsole:setDefaultForeground(C.white * 0.5)
          talentConsole:print(0, i+1, s)
       end
 
-      tcod.console.blit(talentConsole, 0, 0, w, #available + 2,
+      -- Якщо талантів більше, ніж поміщається — показуємо підказку
+      if #available > maxVisible then
+         talentConsole:setDefaultForeground(C.grey)
+         talentConsole:print(0, height-1, string.format("... and %d more", #available - maxVisible))
+      end
+
+      tcod.console.blit(talentConsole, 0, 0, w, height,
                         rootConsole, 1, 1)
       tcod.console.flush()
 
@@ -507,7 +515,9 @@ function talents()
       local t
       if ord(key.c) then
          local i = ord(key.c) - letter + 1
-         t = available[i]
+         if i <= #available then
+            t = available[i]
+         end
       end
       if t then
          player:learnTalent(t)
