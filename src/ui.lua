@@ -493,11 +493,12 @@ function talents()
       talentConsole:setDefaultForeground(C.white)
       talentConsole:print(0, 0, header)
 
-      local letter = ord('a')
+	  local letter = ord('a')
       for i, t in ipairs(available) do
          if i > maxVisible then break end
 
-         local s = ('%c %-18s%s'):format(letter+i-1, t.name, t.descr)
+         local descr = t.descr:gsub("%%", "%%%%")
+         local s = ('%c %-18s%s'):format(letter+i-1, t.name, descr)
          talentConsole:setDefaultForeground(C.white * 0.5)
          talentConsole:print(0, i+1, s)
       end
