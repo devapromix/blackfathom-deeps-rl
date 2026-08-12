@@ -141,17 +141,17 @@ Toughness = Talent:subclass {
 }
 registerTalent(Toughness)
 
-HeavyArmorTraining = Talent:subclass {
-   id = 'heavyArmorTraining',
+ArmorTraining = Talent:subclass {
+   id = 'armorTraining',
    branch = 'warrior',
    level = 3,
-   name = 'Heavy Armor Training',
+   name = 'Armor Training',
    descr = 'Increases your armor by 1.',
    onLearn = function(p)
       p.armor = p.armor + 1
    end,
 }
-registerTalent(HeavyArmorTraining)
+registerTalent(ArmorTraining)
 
 IronGrip = Talent:subclass {
    id = 'ironGrip',
